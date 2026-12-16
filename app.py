@@ -408,7 +408,7 @@ if "daftar_akun" not in st.session_state:
         jenis_usaha="jasa"
     )
 
-    if menu == "Sistem Akuntansi":
+if menu == "Sistem Akuntansi":
     st.header("Sistem Akuntansi")
     st.subheader("Chart of Accounts (COA)")
 
@@ -419,6 +419,12 @@ if "daftar_akun" not in st.session_state:
         use_container_width=True,
         hide_index=True,
     )
+
+    st.caption(
+        f"Total akun: {len(st.session_state.daftar_akun)}"
+    )
+
+    st.stop()
 
     st.caption(
         f"Total akun: {len(st.session_state.daftar_akun)}"
