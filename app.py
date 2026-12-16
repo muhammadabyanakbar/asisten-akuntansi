@@ -14,6 +14,18 @@ from pypdf import PdfReader
 
 import kalkulator
 
+from accounting import (
+    buat_template_coa,
+    buat_jurnal,
+    posting_jurnal,
+    buat_buku_besar,
+    buat_neraca_saldo,
+    buat_kertas_kerja,
+    buat_laporan_laba_rugi,
+    buat_neraca,
+    export_laporan_excel,
+)
+
 MODEL_DEFAULT = "gemini-3.5-flash-lite"
 BATAS_PERINGATAN = 50 * 1024 * 1024  # 50 MB
 
@@ -372,6 +384,12 @@ with st.sidebar:
 
 st.title("Nexus AI")
 
+menu = st.radio(
+    "Pilih Modul",
+    ["AI Assistant", "Sistem Akuntansi"],
+    horizontal=True,
+)
+
 files = st.file_uploader(
     "Unggah materi (PDF, PPTX, DOCX, XLSX, CSV), opsional",
     type=["pdf", "pptx", "docx", "xlsx", "csv"],
@@ -385,6 +403,29 @@ tabel_tersedia: dict[str, pd.DataFrame] = {}
 data_sesi: dict[str, pd.DataFrame] = {}
 kunci = tuple((f.name, f.size) for f in files) if files else ()
 
+if "daftar_akun" not in st.session_state:
+    st.session_state.daftar_akun = buat_template_coa(
+        jenis_usaha="jasa"
+    )
+
+    if menu == "Sistem Akuntansi":
+    st.header("Sistem Akuntansi")
+    st.subheader("Chart of Accounts (COA)")
+
+    df_coa = pd.DataFrame(st.session_state.daftar_akun)
+
+    st.dataframe(
+        df_coa,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    st.caption(
+        f"Total akun: {len(st.session_state.daftar_akun)}"
+    )
+
+    st.stop()
+    
 if files:
     for file in files:
         if file.size > BATAS_PERINGATAN:
